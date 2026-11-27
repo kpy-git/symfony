@@ -1,7 +1,7 @@
 import '../styles/warehouse/fulfillment.css';
 
 import qz from 'qz-tray';
-import {createCopyButtons} from "../app.js";
+import {createCopyButtons, htmlToElement, makeFetchDelete, makeFetchJSON} from "../app.js";
 
 const WAREHOUSE = document.getElementById('listaPedidos').dataset.warehouse;
 
@@ -39,6 +39,21 @@ async function verDetalle(id) {
 document.getElementById('panelDetalle').addEventListener('click', async (e) => {
     if (e.target.matches('.btn-bulto')) {
         modificarBultos(e.target.classList.contains('add') ? 1 : -1);
+        return;
+    }
+
+    if (e.target.matches('.add-note')) {
+        document.querySelector('.notas__form').classList.remove('hidden');
+        return;
+    }
+
+    if (e.target.closest('.delete-note')) {
+        await deleteNote(e.target.closest('[data-note]').dataset.note);
+        return;
+    }
+
+    if (e.target.matches('.save-note')) {
+        await saveNote();
         return;
     }
 
@@ -204,4 +219,37 @@ if (btnManifest) {
         btnManifest.disabled = false;
 
     });
+}
+
+async function saveNote() {
+    const textArea = document.querySelector('.notas__form textarea[name="nota"]');
+
+    if (textArea.value === '') {
+        return;
+    }
+
+    const response = await makeFetchJSON('/note', {
+        order_id: parseInt(document.querySelector('.detalle-bloque').dataset.id),
+        note: textArea.value,
+    });
+
+    if (response.status === 200) {
+        document.querySelector('.notas__list').append(htmlToElement(
+            `<div class="nota" data-note="${response.id_note}">
+                    <p>${textArea.value}</p>
+                    <span class="delete-note btn"><i class="fas fa-trash"></i></span>
+                </div>`
+        ));
+
+        textArea.value = '';
+        document.querySelector('.notas__form').classList.add('hidden');
+    }
+}
+
+async function deleteNote(idNote) {
+    const response = await makeFetchDelete(`/note/${idNote}`);
+
+    if (response.status === 200) {
+        document.querySelector(`.nota[data-note="${idNote}"]`)?.remove();
+    }
 }

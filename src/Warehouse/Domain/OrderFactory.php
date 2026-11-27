@@ -7,11 +7,12 @@ use App\Shared\Domain\ValueObject\ProductCode;
 use App\Warehouse\Domain\ValueObject\Order;
 use App\Warehouse\Domain\ValueObject\OrderCustomer;
 use App\Warehouse\Domain\ValueObject\OrderProduct;
+use App\Warehouse\Infrastructure\Persistence\Doctrine\Repository\OrderNoteRepository;
 use App\Warehouse\Query\QueryBus;
 
 readonly class OrderFactory
 {
-    public function __construct(private QueryBus $queryBus)
+    public function __construct(private QueryBus $queryBus, private OrderNoteRepository $orderNoteRepository)
     {
     }
 
@@ -59,6 +60,11 @@ readonly class OrderFactory
             ));
         }
 
+        $notes = $this->orderNoteRepository->findBy(['orderId' => $orderId]);
+
+        if (!empty($notes)) {
+            $order->setOrderNotes($notes);
+        }
         return $order;
     }
 }

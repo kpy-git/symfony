@@ -13,6 +13,8 @@ class Order
 
     private string $notes;
 
+    private array $orderNotes;
+
     public function __construct(
         private readonly int                $orderId,
         private readonly \DateTimeImmutable $orderDate,
@@ -23,6 +25,7 @@ class Order
         $this->weight = 0;
         $this->crm = 0;
         $this->notes = '';
+        $this->orderNotes = [];
     }
 
     public function addProduct(OrderProduct $newProduct): void
@@ -121,6 +124,17 @@ class Order
                 |> (static fn($x) => preg_replace('/\s+/', ' ', $x))
                 |> trim(...);
 
+        return $this;
+    }
+
+    public function getOrderNotes(): array
+    {
+        return $this->orderNotes;
+    }
+
+    public function setOrderNotes(array $orderNotes): static
+    {
+        $this->orderNotes = $orderNotes;
         return $this;
     }
 }

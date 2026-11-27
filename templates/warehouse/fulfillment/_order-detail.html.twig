@@ -4,11 +4,33 @@
             <h2>Pedido {{ orderId }}</h2>
             <p style="color: #7f8c8d; margin-top: 5px;">Recibido: {{ orderDate }}</p>
         </div>
-    </div>
 
-    <div class="detalle-cliente">
-        <strong>Dirección de envío</strong><br>
-        {{ address|raw }}
+
+        <div class="detalle-cliente">
+            <strong>Dirección de envío</strong><br>
+            {{ address|raw }}
+        </div>
+
+        <div class="notas">
+            <div class="notas__actions">
+                <span class="btn btn--secondary add-note">Agregar nota</span>
+                <div class="notas__form hidden">
+                    <textarea name="nota" id="textarea__nota" rows="5" placeholder="Introduce una nota para el pedido..."></textarea>
+                    <span class="btn btn--secondary save-note">Guardar</span>
+                </div>
+            </div>
+            <div class="notas__list">
+                {% for note in notes %}
+                    <div class="nota" data-note="{{ note.id }}">
+                        <div>
+                            <span class="note-date">[{{ note.createdAt|date('d/m/Y H:i:s') }}]</span>
+                            <p>{{ note.text }}</p>
+                        </div>
+                        <span class="delete-note btn"><i class="fas fa-trash"></i></span>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
     </div>
 
     <h3>Productos a preparar</h3>

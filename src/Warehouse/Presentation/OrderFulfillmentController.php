@@ -5,9 +5,13 @@ namespace App\Warehouse\Presentation;
 use App\Shared\Domain\Exception\KpyException;
 use App\Shared\Domain\Service\JsonResponseGenerator;
 use App\Shared\Domain\Service\OrderReadyToShipUpdater;
+use App\Shared\Domain\Service\Policy\Context\RequestPolicyContext;
+use App\Shared\Domain\Service\Policy\MandatoryParamsRequestPolicy;
+use App\Shared\Domain\Service\Policy\RequestPolicy;
 use App\Warehouse\Application\ShipmentGenerator;
 use App\Warehouse\Domain\OrderFactory;
 use App\Warehouse\Domain\OrderTrackerUpdater;
+use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\OrderNote;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\ShipmentEntity;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\Warehouse;
 use App\Warehouse\Infrastructure\Persistence\PrinterConfigRepository;
@@ -21,13 +25,15 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
 
 #[Route(host: 'warehouse.%kpy.base_domain%', name: 'warehouse_')]
 final class OrderFulfillmentController extends AbstractController
 {
     public function __construct(
         private readonly QueryBus              $queryBus,
-        private readonly JsonResponseGenerator $jsonResponseGenerator
+        private readonly JsonResponseGenerator $jsonResponseGenerator,
+        private readonly EntityManagerInterface $entityManager
     )
     {
     }
@@ -61,6 +67,7 @@ final class OrderFulfillmentController extends AbstractController
                 'orderDate' => $order->getOrderDate()->format('d/m/Y H:i'),
                 'address' => $order->getCustomer()->getAddressFormatted(),
                 'products' => $order->getProducts(),
+                'notes' => $order->getOrderNotes(),
             ])
         ]);
     }
@@ -70,7 +77,6 @@ final class OrderFulfillmentController extends AbstractController
         Request                 $request,
         OrderFactory            $orderFactory,
         ShipmentGenerator       $shipmentGenerator,
-        EntityManagerInterface  $entityManager,
         OrderReadyToShipUpdater $orderReadyToShipUpdater,
     ): JsonResponse
     {
@@ -81,7 +87,7 @@ final class OrderFulfillmentController extends AbstractController
             $order = $orderFactory->from($orderId);
 
             $shipment = $shipmentGenerator->generateShipment($order, $parcels);
-            $warehouse = $entityManager->getRepository(Warehouse::class)->findByNameOrFail(mb_strtoupper($request->request->get('warehouse')));
+            $warehouse = $this->entityManager->getRepository(Warehouse::class)->findByNameOrFail(mb_strtoupper($request->request->get('warehouse')));
 
             $entity = new ShipmentEntity();
             $entity
@@ -92,8 +98,8 @@ final class OrderFulfillmentController extends AbstractController
                 ->setWarehouse($warehouse)
                 ->setWeight($order->getWeight());
 
-            $entityManager->persist($entity);
-            $entityManager->flush();
+            $this->entityManager->persist($entity);
+            $this->entityManager->flush();
 
             $orderReadyToShipUpdater->updateOrder($orderId, $shipment->getTrackingNumber());
 
@@ -107,10 +113,12 @@ final class OrderFulfillmentController extends AbstractController
     }
 
     #[Route('/ajaxGetLabel', name: '_ajax_get_label', methods: ['GET'])]
-    public function getLabel(Request $request, EntityManagerInterface $entityManager): JsonResponse
+    public function getLabel(Request $request): JsonResponse
     {
         $order = $request->query->get('order');
-        $shipmentEntity = $entityManager->getRepository(ShipmentEntity::class)->findBy(['orderId' => $order]);
+
+        /** @var ShipmentEntity $shipmentEntity */
+        $shipmentEntity = $this->entityManager->getRepository(ShipmentEntity::class)->findBy(['orderId' => $order]);
 
         return $this->jsonResponseGenerator->success([
             'label' => $shipmentEntity->getLabel(),
@@ -198,6 +206,50 @@ final class OrderFulfillmentController extends AbstractController
 
         } catch (KpyException $kpyException) {
             return $this->jsonResponseGenerator->error($kpyException->getMessage());
+        }
+    }
+
+    #[Route('/note', name: 'fulfillment_note_add', methods: ['POST'])]
+    public function saveNote(
+        Request $request,
+        MandatoryParamsRequestPolicy $policy,
+    ): JsonResponse
+    {
+        try {
+            $policy->apply(new RequestPolicyContext($request, [
+                RequestPolicy::MANDATORY_PARAMS => ['order_id', 'note'],
+            ]));
+
+            $payload = $request->getPayload()->all();
+
+            $orderNote = new OrderNote();
+            $orderNote
+                ->setOrderId($payload['order_id'])
+                ->setText($payload['note']);
+
+            $this->entityManager->persist($orderNote);
+            $this->entityManager->flush();
+
+            return $this->jsonResponseGenerator->success([
+                'id_note' => $orderNote->getId(),
+            ]);
+
+        } catch (KpyException $kpyException) {
+            return $this->jsonResponseGenerator->fromException($kpyException);
+        }
+    }
+
+    #[Route('/note/{id}', name: 'fulfillment_note_delete', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    public function deleteNote(OrderNote $note): JsonResponse
+    {
+        try {
+            $this->entityManager->remove($note);
+            $this->entityManager->flush();
+
+            return $this->jsonResponseGenerator->success();
+
+        }  catch (KpyException $kpyException) {
+            return $this->jsonResponseGenerator->fromException($kpyException);
         }
     }
 }
