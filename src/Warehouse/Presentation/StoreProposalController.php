@@ -116,10 +116,10 @@ class StoreProposalController extends AbstractController
 
             /** @var ProposalProduct $product */
             foreach ($products as $product) {
-                /*$commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
+                $commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
                     'sku' => $product->getProductCode()->getSku(),
                     'quantity' => $product->getUnits(),
-                ]);*/
+                ]);
 
                 foreach ($product->getOrders() as $salesOrder) {
                     $orderSupplierProduct = new OrderSupplierProduct();
