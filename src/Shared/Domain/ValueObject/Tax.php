@@ -30,9 +30,9 @@ enum Tax: int
     public function getAquaType(): int
     {
         return match ($this) {
-            self::_10 => 3,
-            self::_21 => 2,
-            self::_4 => 1,
+            self::_10 => 10,
+            self::_21 => 21,
+            self::_4 => 4,
         };
     }
 }
