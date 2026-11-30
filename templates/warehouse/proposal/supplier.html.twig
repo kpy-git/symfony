@@ -42,7 +42,8 @@
                     data-volume="{{ product.volume }}"
                     data-tariff="{{ product.tariff }}"
                     data-discount="{{ product.discount }}"
-                    data-iva="{{ product.tax.aquaType }}"
+                    data-iva="{{ product.tax.value }}"
+                    data-orders="{{ product.ordersAsString }}"
                 >
                     <td>
                         <input
@@ -58,6 +59,9 @@
                     <td class="product-name">{{ product.name }}
                         {% if product.url is not null %}
                             <a href="{{ product.url }}" class="url" target="_blank"><i class="fa-solid fa-up-right-from-square"></i></a>
+                        {% endif %}
+                        {% if product.orders|length > 0 %}
+                            <br /><small>{{ product.ordersAsString }}</small>
                         {% endif %}
                     </td>
                     <td class="text-center">{{ product.stockAvailable }}</td>
