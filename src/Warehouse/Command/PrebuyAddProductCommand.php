@@ -22,14 +22,20 @@ readonly class PrebuyAddProductCommand implements CommandInterface
         try {
             $this->aquaDatabase->beginTransaction();
 
-            $currentQuantity = (int)$this->aquaDatabase->getValue(
-                "select isnull((SELECT UNIDADES FROM DATKPYPREBUY03 WITH(NOLOCK) WHERE CODIGO = '{$params['sku']}'), 0) as unidades"
+            $result = $this->aquaDatabase->getRow(
+                "SELECT UNIDADES, PEDIDOS FROM DATKPYPREBUY03 WITH(NOLOCK) WHERE CODIGO = '{$params['sku']}'"
             );
 
-            $stmt = $this->aquaDatabase->prepare($currentQuantity > 0
-                ? "UPDATE DATKPYPREBUY03 SET UNIDADES=? WHERE CODIGO=?"
-                : "INSERT INTO DATKPYPREBUY03 (UNIDADES, CODIGO) VALUES (?, ?)"
-            );
+            $currentQuantity = isset($result['UNIDADES']) ? (int)$result['UNIDADES'] : 0;
+
+            if ($currentQuantity > 0) {
+                $stmt = $this->aquaDatabase->prepare("UPDATE DATKPYPREBUY03 SET UNIDADES=?, PEDIDOS=? WHERE CODIGO=?");
+                $stmt->bindValue(3, sprintf("%s,%d", trim($result['PEDIDOS']), $params['id_order']));
+
+            } else {
+                $stmt = $this->aquaDatabase->prepare("INSERT INTO DATKPYPREBUY03 (UNIDADES, CODIGO, PEDIDOS) VALUES (?, ?, ?)");
+                $stmt->bindValue(3, $params['id_order']);
+            }
 
             $stmt->bindValue(1, $currentQuantity + $params['quantity']);
             $stmt->bindValue(2, $params['sku']);

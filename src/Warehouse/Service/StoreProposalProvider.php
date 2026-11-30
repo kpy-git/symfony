@@ -48,7 +48,8 @@ readonly class StoreProposalProvider
                 ->setWeight((float)$row['PESO'])
                 ->setVolume((float)$row['VOLUMEN'])
                 ->setTariff((float)$row['TARIFA'])
-                ->setDiscount((float)$row['DESCUENTO']);
+                ->setDiscount((float)$row['DESCUENTO'])
+                ->setOrders($row['PEDIDOS']);
         }, $this->queryBus->fetch('kpy.warehouse.query.proposal_products_supplier', [
             'supplier' => $supplierCode,
         ]));

@@ -390,3 +390,12 @@ header {
 .input-bultos:focus {
     outline: none;
 }
+
+.order-supplier {
+    font-size: var(--fs-mini);
+    font-weight: bold;
+    color: white;
+    padding: .15rem .5rem;
+    border-radius: var(--radius);
+    background: var(--color-accent);
+}

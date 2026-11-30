@@ -37,6 +37,7 @@ readonly class ProposalProductsSupplierQuery implements QueryInterface
                P.VOLUMEN,
                ISNULL(PC.DESCUENTO, 0) AS DESCUENTO,
                ISNULL(PC.FOB, P.PRECIOCOMP) AS TARIFA,
+               PB.PEDIDOS,
                (SELECT TOP 1 EAN FROM DATWMREAN03 WITH(NOLOCK) WHERE PRODUCTO=P.CODIGO ORDER BY ALTA DESC) AS EAN
         FROM DATKPYPREBUY03 PB WITH(NOLOCK)
         INNER JOIN DATIN03 P WITH(NOLOCK)

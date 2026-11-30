@@ -46,7 +46,12 @@
             {% for product in products %}
             <tr>
             <td class="td-cantidad"><span class="badge-cantidad">x{{ product.quantity }}</span></td>
-                <td>{{ product.name }} <span class="sku" data-copy="{{ product.productCode.sku }}">{{ product.productCode.sku }}</span></td>
+                <td>
+                    {{ product.name }} <span class="sku" data-copy="{{ product.productCode.sku }}">{{ product.productCode.sku }}</span>
+                    {% if product.orderSupplier != '' %}
+                        <span class="order-supplier">{{ product.orderSupplier }}</span>
+                    {% endif %}
+                </td>
                 <td>{{ product.ean }}</td>
             </tr>
             {% endfor %}

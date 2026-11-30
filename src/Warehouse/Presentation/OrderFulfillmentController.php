@@ -59,17 +59,22 @@ final class OrderFulfillmentController extends AbstractController
     #[Route('/ajaxOrderDetails', name: '_ajax_order_details', methods: ['GET'])]
     public function orderDetails(Request $request, OrderFactory $orderFactory): JsonResponse
     {
-        $order = $orderFactory->from((int)$request->query->get('order'));
+        try {
+            $order = $orderFactory->from((int)$request->query->get('order'));
 
-        return $this->jsonResponseGenerator->success([
-            'html' => $this->renderView('warehouse/fulfillment/_order-detail.html.twig', [
-                'orderId' => $order->getOrderId(),
-                'orderDate' => $order->getOrderDate()->format('d/m/Y H:i'),
-                'address' => $order->getCustomer()->getAddressFormatted(),
-                'products' => $order->getProducts(),
-                'notes' => $order->getOrderNotes(),
-            ])
-        ]);
+            return $this->jsonResponseGenerator->success([
+                'html' => $this->renderView('warehouse/fulfillment/_order-detail.html.twig', [
+                    'orderId' => $order->getOrderId(),
+                    'orderDate' => $order->getOrderDate()->format('d/m/Y H:i'),
+                    'address' => $order->getCustomer()->getAddressFormatted(),
+                    'products' => $order->getProducts(),
+                    'notes' => $order->getOrderNotes(),
+                ])
+            ]);
+
+        } catch (KpyException $kpyException) {
+            return $this->jsonResponseGenerator->fromException($kpyException);
+        }
     }
 
     #[Route('/ajaxCreateShipment', name: '_ajax_create_shipment', methods: ['POST'])]

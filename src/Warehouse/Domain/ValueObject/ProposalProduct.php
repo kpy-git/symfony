@@ -39,6 +39,8 @@ class ProposalProduct
 
     private float $tariff;
 
+    private array $orders;
+
     public function getProductCode(): ProductCode
     {
         return $this->productCode;
@@ -207,5 +209,25 @@ class ProposalProduct
     {
         $this->tariff = $tariff;
         return $this;
+    }
+
+    public function setOrders(string $orders): static
+    {
+        $this->orders = explode(',', trim($orders));
+        return $this;
+    }
+
+    public function getOrdersAsString(): string
+    {
+        if (empty($this->orders)) {
+            return '';
+        }
+
+        return count($this->orders) > 1 ? implode(' ,', $this->orders) : (string)$this->orders[0];
+    }
+
+    public function getOrders(): array
+    {
+        return $this->orders;
     }
 }

@@ -12,6 +12,7 @@ readonly class OrderProduct
         private int $quantity,
         private string $ean,
         private float $weight,
+        private string $orderSupplier
     )
     {
     }
@@ -44,5 +45,10 @@ readonly class OrderProduct
     public function equals(self $orderProduct): bool
     {
         return $this->productCode->equals($orderProduct->productCode);
+    }
+
+    public function getOrderSupplier(): string
+    {
+        return $this->orderSupplier;
     }
 }

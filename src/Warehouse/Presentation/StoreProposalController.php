@@ -9,9 +9,11 @@ use App\Shared\Domain\Service\Policy\MandatoryParamsRequestPolicy;
 use App\Shared\Domain\Service\Policy\RequestPolicy;
 use App\Warehouse\Command\CommandBus;
 use App\Warehouse\Domain\ValueObject\ProposalProduct;
+use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\OrderSupplierProduct;
 use App\Warehouse\Infrastructure\Persistence\Repository\SupplierRepository;
 use App\Warehouse\Service\StoreProposalProvider;
 use App\Warehouse\Service\SupplierOrderHandler;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -86,6 +88,7 @@ class StoreProposalController extends AbstractController
         SupplierOrderHandler         $supplierOrderHandler,
         DenormalizerInterface        $denormalizer,
         CommandBus                   $commandBus,
+        EntityManagerInterface       $entityManager,
     ): JsonResponse
     {
         try {
@@ -113,11 +116,24 @@ class StoreProposalController extends AbstractController
 
             /** @var ProposalProduct $product */
             foreach ($products as $product) {
-                $commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
+                /*$commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
                     'sku' => $product->getProductCode()->getSku(),
                     'quantity' => $product->getUnits(),
-                ]);
+                ]);*/
+
+                foreach ($product->getOrders() as $salesOrder) {
+                    $orderSupplierProduct = new OrderSupplierProduct();
+                    $orderSupplierProduct
+                        ->setOrderSupplier($order->getNumeroDocumento())
+                        ->setProductId($product->getProductCode()->getProductId())
+                        ->setProductAttributeId($product->getProductCode()->getProductAttributeId())
+                        ->setOrderId((int)$salesOrder);
+
+                    $entityManager->persist($orderSupplierProduct);
+                }
             }
+
+            $entityManager->flush();
 
             return $this->jsonResponseGenerator->success([
                 'order_number' => $order->getNumeroDocumento(),
