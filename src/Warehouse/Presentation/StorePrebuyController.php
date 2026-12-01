@@ -77,13 +77,9 @@ class StorePrebuyController extends AbstractController
     }
 
     #[Route('/produts', name: 'products', methods: 'POST')]
-    public function addProducts(Request $request, CommandBus $bus, MandatoryParamsRequestPolicy $policy): Response
+    public function addProducts(Request $request, CommandBus $bus): Response
     {
         try {
-            $policy->apply(new RequestPolicyContext(
-                $request,
-                [RequestPolicy::MANDATORY_PARAMS => ['sku', 'quantity', 'id_order']]
-            ));
 
             $products = $request->toArray();
 

@@ -91,15 +91,19 @@ document.addEventListener('click', async (event) => {
 
     const elOrder = btnOrderCheck.closest('.order-item');
 
-    const response = await makeFetchJSON('/prebuy/produts', getArrayProductsFromDetail(elOrder));
+    const productsFromDetail = getArrayProductsFromDetail(elOrder);
 
-    if (response.status !== 200) {
-        showMessageModal({
-            type: 'success',
-            title: 'Operación completada',
-            message: 'Productos agregados correctamente.',
-        });
-        return;
+    if (productsFromDetail.length > 0) {
+        const response = await makeFetchJSON('/prebuy/produts', productsFromDetail);
+
+        if (response.status !== 200) {
+            showMessageModal({
+                type: 'error',
+                title: 'Error',
+                message: response.message,
+            });
+            return;
+        }
     }
 
     const deleteResponse = await makeFetchDelete(`/prebuy/orderchecked/${elOrder.dataset.order}`);
@@ -114,13 +118,23 @@ document.addEventListener('click', async (event) => {
     }
 
     elOrder.remove();
+
+    showMessageModal({
+        type: 'success',
+        title: 'Operación completada',
+        message: 'Pedido revisado.',
+    });
 });
 
 function getArrayProductsFromDetail(orderDetail) {
     return Array.from(orderDetail.querySelectorAll('[data-sku]'))
         .filter((item) => item.querySelector('[data-purchase-choice]:checked')?.value === 'yes')
         .map((item) => {
-            return {sku: item.dataset.sku, quantity: Number(item.querySelector('[data-purchase-quantity]').value)}
+            return {
+                sku: item.dataset.sku,
+                quantity: Number(item.querySelector('[data-purchase-quantity]').value),
+                id_order: orderDetail.dataset.order,
+            }
         });
 }
 
