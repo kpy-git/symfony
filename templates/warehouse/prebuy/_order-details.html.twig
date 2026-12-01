@@ -41,9 +41,7 @@
                     </td>
 
                     <td>
-                        {% if product.brand != 'Boske' %}
                         <div class="order-product__purchase">
-
                             <fieldset>
                                 <legend class="visually-hidden">
                                     ¿Realizar pedido a proveedor para {{ product.name }}?
@@ -105,9 +103,7 @@
                                     <i class="fa-solid fa-plus"></i>
                                 </button>
                             </div>
-
                         </div>
-                        {% endif %}
                     </td>
                 </tr>
             {% endfor %}
