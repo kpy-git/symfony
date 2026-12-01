@@ -143,4 +143,19 @@ class StoreProposalController extends AbstractController
             return $this->jsonResponseGenerator->fromException($exception);
         }
     }
+
+    #[Route('/removeproduct', name: 'remove_product', methods: ['DELETE'])]
+    public function removeProduct(string $sku, CommandBus $commandBus): Response
+    {
+        try {
+            $commandBus->execute('kpy.warehouse.command.proposal_remove_product', [
+                'sku' => $sku,
+            ]);
+
+            return $this->jsonResponseGenerator->success();
+
+        } catch (KpyException $exception) {
+            return $this->jsonResponseGenerator->fromException($exception);
+        }
+    }
 }

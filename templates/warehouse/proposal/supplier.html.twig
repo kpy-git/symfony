@@ -31,6 +31,7 @@
                 <th>Importe</th>
                 <th>Total</th>
                 <th>Compra mínima</th>
+                <th>&nbsp;</th>
             </tr>
             </thead>
 
@@ -88,6 +89,9 @@
                     <td class="text-center">
                         {{ product.minimalQuantity }}
                     </td>
+                    <td>
+                        <span class="btn btn__secondary remove-product"><i class="fas fa-trash"></i></span>
+                    </td>
                 </tr>
             {% endfor %}
             </tbody>
@@ -100,10 +104,7 @@
                     {{ orderTotal.taxExcl|format_currency('EUR') }}
                 </td>
                 <td>&nbsp;</td>
-            </tr>
-            <tr>
-                <td colspan="7"></td>
-                <td></td>
+                <td>&nbsp;</td>
             </tr>
             </tfoot>
         </table>

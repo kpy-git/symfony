@@ -1,6 +1,6 @@
 import '../styles/warehouse/proposal.css';
 
-import {makeFetchJSON} from "../app.js";
+import {makeFetchDelete, makeFetchJSON} from "../app.js";
 import {hideLoadingModal, showLoadingModal, showMessageModal} from "../components/modal.js";
 
 document.addEventListener('change', (e) => {
@@ -90,3 +90,18 @@ function buildProposalProductFromTableRow(tr) {
         ...tr.dataset
     };
 }
+
+document.querySelectorAll('.remove-product').forEach(el => {
+    el.addEventListener('click', async (e) => {
+        const rowEl = e.target.closest('tr[data-sku]');
+
+        const response = await makeFetchDelete('/buyproposal/removeproduct', {
+            sku: rowEl.dataset.sku,
+        });
+
+        if (response.status === 200) {
+            rowEl.querySelector('input[type="checkbox"]').checked = false;
+            rowEl.remove();
+        }
+    });
+});
