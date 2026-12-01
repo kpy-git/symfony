@@ -144,7 +144,7 @@ class StoreProposalController extends AbstractController
         }
     }
 
-    #[Route('/removeproduct', name: 'remove_product', methods: ['DELETE'])]
+    #[Route('/removeproduct/{sku}', name: 'remove_product', methods: ['DELETE'])]
     public function removeProduct(string $sku, CommandBus $commandBus): Response
     {
         try {
