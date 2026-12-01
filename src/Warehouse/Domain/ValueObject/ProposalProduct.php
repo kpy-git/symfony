@@ -29,7 +29,7 @@ class ProposalProduct
 
     private int $minimalQuantity = 0;
 
-    private string $url;
+    private ?string $url;
 
     private float $weight;
 
@@ -156,12 +156,12 @@ class ProposalProduct
         return $this->tax->applyTaxToAmount($this->getTotalPriceTaxExcl());
     }
 
-    public function getUrl(): string
+    public function getUrl(): ?string
     {
         return $this->url;
     }
 
-    public function setUrl(string $url): ProposalProduct
+    public function setUrl(?string $url): ProposalProduct
     {
         $this->url = $url;
         return $this;
