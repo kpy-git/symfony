@@ -30,15 +30,18 @@ readonly class PrebuyAddProductCommand implements CommandInterface
 
             if ($currentQuantity > 0) {
                 $stmt = $this->aquaDatabase->prepare("UPDATE DATKPYPREBUY03 SET UNIDADES=?, PEDIDOS=? WHERE CODIGO=?");
-                $stmt->bindValue(3, sprintf("%s,%d", trim($result['PEDIDOS']), $params['id_order']));
+                $stmt->bindValue(1, $currentQuantity + $params['quantity'], \PDO::PARAM_INT);
+                $stmt->bindValue(2, sprintf("%s,%d", trim($result['PEDIDOS']), $params['id_order']));
+                $stmt->bindValue(3, $params['sku']);
 
             } else {
                 $stmt = $this->aquaDatabase->prepare("INSERT INTO DATKPYPREBUY03 (UNIDADES, CODIGO, PEDIDOS) VALUES (?, ?, ?)");
+
+                $stmt->bindValue(1, $params['quantity'], \PDO::PARAM_INT);
+                $stmt->bindValue(2, $params['sku']);
                 $stmt->bindValue(3, $params['id_order']);
             }
 
-            $stmt->bindValue(1, $currentQuantity + $params['quantity']);
-            $stmt->bindValue(2, $params['sku']);
 
             $stmt->execute();
 
