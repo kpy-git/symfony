@@ -1,0 +1,51 @@
+{% extends 'base.html.twig' %}
+
+{% block importmap %}{{ importmap(['warehouse-shoppinglist', 'app']) }}{% endblock %}
+
+{% block title %}Lista de la compra{% endblock %}
+
+{% block content %}
+    <header>
+        <h1>Productos pendientes de compra</h1>
+        <button id="btn__product-add" class="btn btn--secondary"><i class="fa-solid fa-plus"></i></button>
+    </header>
+
+    <section class="content">
+    {% if products|length > 0 %}
+        <table>
+            <thead>
+            <tr>
+                <th>SKU</th>
+                <th>Producto</th>
+                <th>Unidades</th>
+                <th>Fecha</th>
+                <th>&nbsp;</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for product in products %}
+                <tr data-sku="{{ product.productCode }}">
+                    <td data-copy="{{ product.productCode }}">{{ product.productCode }}</td>
+                    <td>{{ product.name }}</td>
+                    <td>
+                        <input
+                            class="form-control quantity"
+                            type="number"
+                            name="quantity"
+                            value="{{ product.quantity }}"
+                            min="1"
+                            step="1"
+                            data-initial="{{ product.quantity }}"
+                        >
+                        <span class="btn btn--primary save-quantity hidden"><i class="fa-solid fa-floppy-disk"></i></span>
+                    </td>
+                    <td class="text-center">{{ product.updatedAt|date('d/m/Y') }}</td>
+                    <td class="text-center"><span class="btn btn__secondary remove-product"><i class="fa-solid fa-trash"></i></span></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    </section>
+{% endblock %}
+

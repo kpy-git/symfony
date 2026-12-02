@@ -14,7 +14,6 @@ const AppModal = (() => {
 
     const title = modal.querySelector('#app-modal-title');
     const message = modal.querySelector('#app-modal-message');
-    const icon = modal.querySelector('#app-modal-icon');
 
     const acceptButton = modal.querySelector('.app-modal__accept');
     const cancelButton = modal.querySelector('.app-modal__cancel');
@@ -40,16 +39,12 @@ const AppModal = (() => {
         }
     };
 
-    let previousFocus = null;
     let onConfirm = null;
     let confirmMode = false;
     let isProcessing = false;
 
     function close() {
-        if (
-            !modal.classList.contains('is-visible') ||
-            isProcessing
-        ) {
+        if (!modal.classList.contains('is-visible') || isProcessing) {
             return;
         }
 
@@ -62,10 +57,6 @@ const AppModal = (() => {
         confirmMode = false;
 
         cancelButton.hidden = true;
-
-        if (previousFocus instanceof HTMLElement) {
-            previousFocus.focus();
-        }
     }
 
     function prepare(options = {}) {
@@ -73,14 +64,18 @@ const AppModal = (() => {
         const config = types[type];
 
         title.textContent = options.title || config.title;
-        message.innerHTML = `<div class="message message--${type}" role="${type}">
-                <i class="message__icon fa-solid ${config.icon}" aria-hidden="true"></i>
-                <div class="message__content">
-                    ${options.message || ''}
-                </div>
-            </div>`;
 
-        previousFocus = document.activeElement;
+        if (options.html) {
+            message.innerHTML = options.html;
+
+        } else if (options.message) {
+            message.innerHTML = `<div class="message message--${type}" role="${type}">
+                    <i class="message__icon fa-solid ${config.icon}" aria-hidden="true"></i>
+                    <div class="message__content">
+                        ${options.message || ''}
+                    </div>
+                </div>`;
+        }
 
         modal.classList.remove(
             'app-modal__dialog--sm',
@@ -117,7 +112,6 @@ const AppModal = (() => {
         acceptButton.textContent = buttonText;
 
         prepare(options);
-
         acceptButton.focus();
     }
 
@@ -144,8 +138,6 @@ const AppModal = (() => {
         acceptButton.textContent = confirmText;
 
         prepare(options);
-
-        acceptButton.focus();
     }
 
     function setProcessing(processing) {
@@ -222,25 +214,6 @@ const AppModal = (() => {
                 close();
             }
         }
-
-        if (event.key === 'Tab') {
-            event.preventDefault();
-
-            if (isProcessing) {
-                acceptButton.focus();
-                return;
-            }
-
-            if (confirmMode) {
-                if (document.activeElement === acceptButton) {
-                    cancelButton.focus();
-                } else {
-                    acceptButton.focus();
-                }
-            } else {
-                acceptButton.focus();
-            }
-        }
     });
 
     return {show, showConfirm, close};
@@ -253,8 +226,8 @@ export const showMessageModal = (options, buttonText = 'Cerrar') => {
 export const showConfirmModal = (
     options,
     callback,
+    confirmText = 'Confirmar',
     cancelText = 'Cerrar',
-    confirmText = 'Confirmar'
 ) => {
     AppModal.showConfirm(options, callback, cancelText, confirmText);
 }
@@ -269,4 +242,8 @@ export const showLoadingModal = ()  => {
 export const hideLoadingModal = () => {
     loadingModalElement.classList.remove('is-visible');
     loadingModalElement.setAttribute('aria-hidden', 'true');
+}
+
+export const hideModal = () => {
+    AppModal.close();
 }

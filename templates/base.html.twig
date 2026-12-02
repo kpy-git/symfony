@@ -129,6 +129,7 @@
 
                         <div class="nav-submenu">
                             <a href="{{ path('warehouse_prebuy_list') }}" class="nav-item {{ currentRoute == 'warehouse_prebuy_list' ? 'active': '' }}">Precompra</a>
+                            <a href="{{ path('warehouse_shopping_list_list') }}" class="nav-item {{ currentRoute == 'warehouse_shopping_list_list' ? 'active': '' }}">Lista de la compra</a>
                             <a href="{{ path('warehouse_proposal_index') }}" class="nav-item {{ currentRoute == 'warehouse_proposal_index' ? 'active': '' }}">Propuesta de compra</a>
                         </div>
                     </details>
@@ -254,57 +255,58 @@
         </main>
     </div>
 
-    <div id="app-modal" class="app-modal" aria-hidden="true">
-        <div class="app-modal__backdrop"></div>
+    {% block modals %}
+        <div id="app-modal" class="app-modal" aria-hidden="true">
+            <div class="app-modal__backdrop"></div>
 
-        <div class="app-modal__dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-labelledby="app-modal-title"
-             aria-describedby="app-modal-message">
+            <div class="app-modal__dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-labelledby="app-modal-title"
+                 aria-describedby="app-modal-message">
 
-            <div class="app-modal__header">
-                <h3 id="app-modal-title"></h3>
+                <div class="app-modal__header">
+                    <h3 id="app-modal-title"></h3>
 
-                <button type="button"
-                        class="app-modal__close"
-                        aria-label="Cerrar">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
+                    <button type="button"
+                            class="app-modal__close"
+                            aria-label="Cerrar">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <div class="app-modal__content">
+                    <div id="app-modal-message"></div>
+                </div>
+
+                <div class="app-modal__footer">
+                    <button type="button"
+                            class="btn btn--secondary app-modal__cancel">
+                        Cerrar
+                    </button>
+
+                    <button type="button"
+                            class="btn btn--primary app-modal__accept">
+                        Aceptar
+                    </button>
+                </div>
+
             </div>
-
-            <div class="app-modal__content">
-                <div class="app-modal__icon" id="app-modal-icon"></div>
-                <div id="app-modal-message"></div>
-            </div>
-
-            <div class="app-modal__footer">
-                <button type="button"
-                        class="btn btn-secondary app-modal__cancel">
-                    Cerrar
-                </button>
-
-                <button type="button"
-                        class="btn btn-primary app-modal__accept">
-                    Aceptar
-                </button>
-            </div>
-
         </div>
-    </div>
 
-    <div id="modal-loading" class="loading-modal" aria-hidden="true">
-        <div class="loading-modal__backdrop"></div>
+        <div id="modal-loading" class="loading-modal" aria-hidden="true">
+            <div class="loading-modal__backdrop"></div>
 
-        <div class="loading-modal__dialog"
-             role="dialog"
-             aria-modal="true"
-             aria-label="Cargando">
+            <div class="loading-modal__dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-label="Cargando">
 
-            <div class="loading-modal__spinner"></div>
+                <div class="loading-modal__spinner"></div>
 
+            </div>
         </div>
-    </div>
+    {% endblock %}
 {% endblock %}
 </body>
 </html>

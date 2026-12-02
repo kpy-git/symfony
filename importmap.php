@@ -29,8 +29,11 @@ return [
     'warehouse-prebuy' => ['path' => './assets/warehouse/prebuy.js', 'entrypoint' => true],
     'warehouse-proposal' => ['path' => './assets/warehouse/proposal.js', 'entrypoint' => true],
     'warehouse-proposal-list' => ['path' => './assets/warehouse/proposal-list.js', 'entrypoint' => true],
+    'warehouse-shoppinglist' => ['path' => './assets/warehouse/shoppinglist.js', 'entrypoint' => true],
     'qz-tray' => ['version' => '2.2.6'],
     '@fortawesome/fontawesome-free' => ['version' => '7.3.1'],
     '@fortawesome/fontawesome-free/css/fontawesome.min.css' => ['version' => '7.3.1', 'type' => 'css'],
     '@fortawesome/fontawesome-free/js/all.min.js' => ['version' => '7.3.1'],
+    '@tarekraafat/autocomplete.js' => ['version' => '10.2.11'],
+    '@tarekraafat/autocomplete.js/dist/css/autoComplete.02.min.css' => ['version' => '10.2.11', 'type' => 'css'],
 ];

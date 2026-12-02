@@ -1,0 +1,109 @@
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-modal {
+    text-align: center;
+}
+
+.header-modal .icon-search {
+    position: relative;
+    z-index: 999;
+    left: 1.5rem;
+}
+
+.autoComplete_wrapper {
+    width: 80% !important;
+}
+.autoComplete_wrapper>input {
+    width:100% !important;
+}
+
+.app-modal-product {
+    display: flex;
+    justify-content: space-evenly;
+    margin-top: 1rem;
+    width: 80%;
+    gap: 1rem;
+    margin-inline: auto;
+}
+
+.app-modal-product>input {
+    width: 80px;
+    text-align: center;
+    font-size: var(--font-size);
+    font-weight: 500;
+    color: var(--color-text);
+    border-radius: var(--radius);
+    border: 1px solid #cbd8dc;
+    height: 2rem;
+    padding: .5rem;
+}
+.app-modal-product>input:focus {
+    outline: none;
+    border-color: var(--color-text);
+    box-shadow: 0 0 0 3px rgba(31, 89, 104, 0.12);
+}
+
+table {
+    width: 100%;
+    margin-top: 2rem;
+}
+
+table thead {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+thead th {
+    padding: .5rem;
+    background-color: var(--color-text-muted);
+    color: white;
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+ tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+    background-color: #fff5e8;
+}
+
+tbody td {
+    padding: .5rem .25rem;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+tbody .quantity {
+    width: 65px;
+    height: 2rem;
+    padding: 5px 8px;
+    border: 1px solid #cbd8dc;
+    border-radius: 7px;
+    background-color: #fff;
+    color: #2a5c68;
+    font-family: inherit;
+    font-size: 0.95rem;
+    text-align: center;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+tbody .quantity:focus {
+    outline: none;
+    border-color: #1f5968;
+    box-shadow: 0 0 0 3px rgba(31, 89, 104, 0.12);
+}
+
+.save-quantity {
+    font-size: var(--fs-mini);
+    margin-left: .5rem;
+}
