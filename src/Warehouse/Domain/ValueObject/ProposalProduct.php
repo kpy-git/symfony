@@ -39,7 +39,9 @@ class ProposalProduct
 
     private float $tariff;
 
-    private array $orders;
+    private array $orders = [];
+
+    private bool $manual = false;
 
     public function getProductCode(): ProductCode
     {
@@ -135,7 +137,7 @@ class ProposalProduct
         return $this->minimalQuantity;
     }
 
-    public function setMinimalQuantity(int $minimalQuantity): ProposalProduct
+    public function setMinimalQuantity(int $minimalQuantity): static
     {
         $this->minimalQuantity = max(1, $minimalQuantity);
         return $this;
@@ -161,7 +163,7 @@ class ProposalProduct
         return $this->url;
     }
 
-    public function setUrl(?string $url): ProposalProduct
+    public function setUrl(?string $url): static
     {
         $this->url = $url;
         return $this;
@@ -172,7 +174,7 @@ class ProposalProduct
         return $this->weight;
     }
 
-    public function setWeight(float $weight): ProposalProduct
+    public function setWeight(float $weight): static
     {
         $this->weight = $weight;
         return $this;
@@ -183,7 +185,7 @@ class ProposalProduct
         return $this->volume;
     }
 
-    public function setVolume(float $volume): ProposalProduct
+    public function setVolume(float $volume): static
     {
         $this->volume = $volume;
         return $this;
@@ -194,7 +196,7 @@ class ProposalProduct
         return $this->discount;
     }
 
-    public function setDiscount(float $discount): ProposalProduct
+    public function setDiscount(float $discount): static
     {
         $this->discount = $discount;
         return $this;
@@ -205,7 +207,7 @@ class ProposalProduct
         return $this->tariff;
     }
 
-    public function setTariff(float $tariff): ProposalProduct
+    public function setTariff(float $tariff): static
     {
         $this->tariff = $tariff;
         return $this;
@@ -229,5 +231,16 @@ class ProposalProduct
     public function getOrders(): array
     {
         return $this->orders;
+    }
+
+    public function isManual(): bool
+    {
+        return $this->manual;
+    }
+
+    public function setManual(bool $manual): static
+    {
+        $this->manual = $manual;
+        return $this;
     }
 }

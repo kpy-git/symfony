@@ -34,7 +34,7 @@ readonly class StoreProposalProvider
         return array_map(function(array $row): ProposalProduct {
             $productCode = ProductCode::fromSKU($row['CODIGO']);
 
-            return new ProposalProduct()
+            $product = new ProposalProduct()
                 ->setProductCode($productCode)
                 ->setUnits((int)$row['REQUERIDAS'])
                 ->setUnitPriceTaxExcl((float)$row['PRICE'])
@@ -48,8 +48,15 @@ readonly class StoreProposalProvider
                 ->setWeight((float)$row['PESO'])
                 ->setVolume((float)$row['VOLUMEN'])
                 ->setTariff((float)$row['TARIFA'])
-                ->setDiscount((float)$row['DESCUENTO'])
-                ->setOrders($row['PEDIDOS']);
+                ->setDiscount((float)$row['DESCUENTO']);
+
+            if ($row['PEDIDOS'] === 'MANUAL') {
+                $product->setManual(true);
+            } else {
+                $product->setOrders($row['PEDIDOS']);
+            }
+
+            return $product;
         }, $this->queryBus->fetch('kpy.warehouse.query.proposal_products_supplier', [
             'supplier' => $supplierCode,
         ]));

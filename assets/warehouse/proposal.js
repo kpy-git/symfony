@@ -83,7 +83,7 @@ function buildProposalProductFromTableRow(tr) {
 
     return {
         sku: tr.dataset.sku,
-        name: tr.querySelector('.product-name').textContent,
+        name: tr.querySelector('.product-name > span').textContent,
         unitPrice: Number(tr.querySelector('[data-unit-price]').dataset.unitPrice),
         totalPrice: Number(tr.querySelector('[data-total-amount]').dataset.totalAmount),
         units: parseInt(tr.querySelector('input[name="quantity"]').value),

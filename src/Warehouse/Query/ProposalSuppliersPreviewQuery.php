@@ -21,7 +21,13 @@ readonly class ProposalSuppliersPreviewQuery implements QueryInterface
         $sql = "WITH SUPPLIERS AS (
                 SELECT PROV.NIF,
                        ROUND(PB.UNIDADES * IIF(PC.FOB IS NOT NULL, PC.FOB * (1 - (PC.DESCUENTO / 100)), P.PRECIOCOMP), 2) AS PRICE
-                FROM DATKPYPREBUY03 PB WITH(NOLOCK)
+                FROM (
+                    SELECT CODIGO, UNIDADES
+                    FROM DATKPYPREBUY03 WITH(NOLOCK)
+                    UNION
+                    SELECT CODIGO, UNIDADES
+                    FROM DATKPYSHOPPINGLIST03 WITH(NOLOCK)
+                 ) AS PB
                 INNER JOIN DATIN03 P WITH(NOLOCK)
                     ON P.CODIGO = PB.CODIGO
                 INNER JOIN DATPYMFABRICPROVEE03 FP WITH(NOLOCK)

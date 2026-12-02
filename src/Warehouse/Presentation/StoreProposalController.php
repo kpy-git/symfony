@@ -9,7 +9,9 @@ use App\Shared\Domain\Service\Policy\MandatoryParamsRequestPolicy;
 use App\Shared\Domain\Service\Policy\RequestPolicy;
 use App\Warehouse\Command\CommandBus;
 use App\Warehouse\Domain\ValueObject\ProposalProduct;
+use App\Warehouse\Domain\ValueObject\ShoppingListProduct;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\OrderSupplierProduct;
+use App\Warehouse\Infrastructure\Persistence\Repository\AquaShoppingListProductRepository;
 use App\Warehouse\Infrastructure\Persistence\Repository\SupplierRepository;
 use App\Warehouse\Service\StoreProposalProvider;
 use App\Warehouse\Service\SupplierOrderHandler;
@@ -60,6 +62,7 @@ class StoreProposalController extends AbstractController
     {
         try {
             $products = $this->storeProposalProvider->getSupplierProducts($supplierCode);
+
             $totals = [
                 'taxInc' => 0.0,
                 'taxExcl' => 0.0,
@@ -83,12 +86,13 @@ class StoreProposalController extends AbstractController
 
     #[Route('/createOrder', name: 'create_order', methods: ['POST'])]
     public function createOrder(
-        Request                      $request,
-        MandatoryParamsRequestPolicy $policy,
-        SupplierOrderHandler         $supplierOrderHandler,
-        DenormalizerInterface        $denormalizer,
-        CommandBus                   $commandBus,
-        EntityManagerInterface       $entityManager,
+        Request                           $request,
+        MandatoryParamsRequestPolicy      $policy,
+        SupplierOrderHandler              $supplierOrderHandler,
+        DenormalizerInterface             $denormalizer,
+        CommandBus                        $commandBus,
+        EntityManagerInterface            $entityManager,
+        AquaShoppingListProductRepository $shoppingListProductRepository,
     ): JsonResponse
     {
         try {
@@ -116,10 +120,15 @@ class StoreProposalController extends AbstractController
 
             /** @var ProposalProduct $product */
             foreach ($products as $product) {
-                $commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
-                    'sku' => $product->getProductCode()->getSku(),
-                    'quantity' => $product->getUnits(),
-                ]);
+                if ($product->isManual()) {
+                    $shoppingListProductRepository->remove(new ShoppingListProduct($product->getProductCode()));
+
+                } else {
+                    $commandBus->execute('kpy.warehouse.command.prebuy_product_remove_quantity', [
+                        'sku' => $product->getProductCode()->getSku(),
+                        'quantity' => $product->getUnits(),
+                    ]);
+                }
 
                 foreach ($product->getOrders() as $salesOrder) {
                     $orderSupplierProduct = new OrderSupplierProduct();
