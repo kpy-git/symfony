@@ -105,7 +105,7 @@ readonly class AquaOrderBuyRepository
             $stmt->bindValue('totalirpf', round($order->getTotal(), $order->getPrecisionOperacion()));
             $stmt->bindValue('totivairpf', round($order->getTotalIVA(), $order->getPrecisionOperacion()));
             $stmt->bindValue('totivairpf1', round($order->getBaseIVA1(), $order->getPrecisionOperacion()));
-            $stmt->bindValue('totivairpf2', round($order->getBaseIVA1(), $order->getPrecisionOperacion()));
+            $stmt->bindValue('totivairpf2', round($order->getBaseIVA2(), $order->getPrecisionOperacion()));
             $stmt->bindValue('totivairpf3', round($order->getBaseIVA3(), $order->getPrecisionOperacion()));
             $stmt->bindValue('totaldecirpf', round($order->getTotal(), $order->getPrecisionOperacion()));
             $stmt->bindValue('exentoiva', $exento);
