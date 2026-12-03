@@ -43,7 +43,7 @@ readonly class ProposalProductsSupplierQuery implements QueryInterface
             INNER JOIN DATIN03 P WITH(NOLOCK)
                 ON P.CODIGO = PB.CODIGO
             INNER JOIN DATPYMFABRICPROVEE03 FP WITH(NOLOCK)
-                ON P.FABRICANTE = FP.FABRICANTE AND FP.PROVEEDOR = '{$params['supplier']}'
+                ON P.FABRICANTE = FP.FABRICANTE AND FP.PROVEEDOR = '{$params['supplier']}' AND FP.DEFECTO=1
             INNER JOIN DATPROV03 PROV WITH(NOLOCK)
                 ON PROV.NIF = FP.PROVEEDOR
             LEFT JOIN DATPC03 PC WITH(NOLOCK)
@@ -71,7 +71,7 @@ readonly class ProposalProductsSupplierQuery implements QueryInterface
             INNER JOIN DATIN03 P WITH(NOLOCK)
                 ON P.CODIGO = SP.CODIGO
             INNER JOIN DATPYMFABRICPROVEE03 FP WITH(NOLOCK)
-                ON P.FABRICANTE = FP.FABRICANTE AND FP.PROVEEDOR = '{$params['supplier']}'
+                ON P.FABRICANTE = FP.FABRICANTE AND FP.PROVEEDOR = '{$params['supplier']}' AND FP.DEFECTO=1
             INNER JOIN DATPROV03 PROV WITH(NOLOCK)
                 ON PROV.NIF = FP.PROVEEDOR
             LEFT JOIN DATPC03 PC WITH(NOLOCK)
