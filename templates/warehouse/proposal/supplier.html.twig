@@ -48,7 +48,8 @@
                         data-manual="true"
                     {% else %}
                         data-orders="{{ product.ordersAsString }}"
-                    {% endif %}"
+                        data-manual="false"
+                    {% endif %}
                 >
                     <td>
                         <input type="checkbox" checked>
