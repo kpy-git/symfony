@@ -42,7 +42,7 @@ readonly class PendingOrdersProductsQuery implements QueryInterface
                    orderlines.id_order,
                    sum(orderlines.quantity) as `quantity`,
                    pl.name,
-                   (GROUP_CONCAT(DISTINCT CONCEl dñía AT_WS(': ', agl.name, al.name) ORDER BY ag.position SEPARATOR ' ')) as `formato`
+                   (GROUP_CONCAT(DISTINCT CONCAT_WS(': ', agl.name, al.name) ORDER BY ag.position SEPARATOR ' ')) as `formato`
             from ps_product p
             inner join orderlines
                 on orderlines.id_product = p.id_product
