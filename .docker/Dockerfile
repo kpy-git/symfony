@@ -20,15 +20,16 @@ RUN echo "alias console='php ${APP_PATH}/bin/console'" >> /home/appuser/.bashrc
 
 # Install PHP extensions
 ADD https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
-RUN chmod +x /usr/local/bin/install-php-extensions && \
-    install-php-extensions opcache \
-                           intl \
-                           pdo_mysql \
-                           pdo_sqlsrv \
-                           gd \
-                           ftp \
-                           xdebug \
-                           bcmath
+RUN chmod +x /usr/local/bin/install-php-extensions
+RUN install-php-extensions opcache \
+    intl \
+    pdo_mysql \
+    pdo_sqlsrv \
+    gd \
+    ftp \
+    xdebug \
+    bcmath \
+    zip
 
 ENV TZ=Europe/Madrid
 # Alpine usa tzdata para manejar las zonas horarias

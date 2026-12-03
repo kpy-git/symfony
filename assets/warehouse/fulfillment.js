@@ -253,3 +253,32 @@ async function deleteNote(idNote) {
         document.querySelector(`.nota[data-note="${idNote}"]`)?.remove();
     }
 }
+
+const btnExport = document.getElementById('btn__export-orders-details');
+if (btnExport) {
+    btnExport.addEventListener('click', async () => {
+        btnExport.disabled = true;
+
+        const response = await fetch(`/exportPending/${WAREHOUSE}`);
+        btnExport.disabled = false;
+
+        if (!response.ok) {
+            let message = await response.json();
+            document.getElementById('panelDetalle').innerHTML = `
+            <div class="vista-vacia" style="flex-direction: column; gap: 10px;">
+                <span style="font-size: 3rem;">📦</span>
+                <p style="color: #555;">${message.message}</p>
+            </div>`;
+            return;
+        }
+
+        const blob = await response.blob();
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = 'pedidos.xlsx';
+        a.click();
+
+        URL.revokeObjectURL(downloadUrl);
+    });
+}

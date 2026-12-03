@@ -11,6 +11,7 @@ use App\Warehouse\Domain\Exception\WarehouseNotFoundException;
 use App\Warehouse\Domain\ValueObject\Package;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\PackageModel;
 use App\Warehouse\Infrastructure\Persistence\Repository\WarehouseProductRepository;
+use App\Warehouse\Query\QueryBus;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -25,6 +26,7 @@ class WarehouseFactory
         private readonly CarrierBuilder             $carrierBuilder,
         private readonly KpyPublicApiInterface      $kpyPublicApi,
         private readonly WarehouseProductRepository $warehouseProductRepository,
+        private readonly QueryBus $queryBus
     )
     {
     }
@@ -63,6 +65,7 @@ class WarehouseFactory
             new PackagingHandler($packages),
             $this->warehouseProductRepository,
             $this->kpyPublicApi,
+            $this->queryBus
         );
     }
 

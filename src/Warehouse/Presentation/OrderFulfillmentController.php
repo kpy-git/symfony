@@ -11,6 +11,7 @@ use App\Shared\Domain\Service\Policy\RequestPolicy;
 use App\Warehouse\Application\ShipmentGenerator;
 use App\Warehouse\Domain\OrderFactory;
 use App\Warehouse\Domain\OrderTrackerUpdater;
+use App\Warehouse\Domain\WarehouseFactory;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\OrderNote;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\ShipmentEntity;
 use App\Warehouse\Infrastructure\Persistence\Doctrine\Model\Warehouse;
@@ -18,12 +19,15 @@ use App\Warehouse\Infrastructure\Persistence\PrinterConfigRepository;
 use App\Warehouse\Infrastructure\Persistence\Repository\ShipmentManifestRepository;
 use App\Warehouse\Query\QueryBus;
 use App\Warehouse\Service\ManifestGenerator;
+use App\Warehouse\Service\PendingOrdersExporter;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 
@@ -31,8 +35,8 @@ use Symfony\Component\Routing\Requirement\Requirement;
 final class OrderFulfillmentController extends AbstractController
 {
     public function __construct(
-        private readonly QueryBus              $queryBus,
-        private readonly JsonResponseGenerator $jsonResponseGenerator,
+        private readonly QueryBus               $queryBus,
+        private readonly JsonResponseGenerator  $jsonResponseGenerator,
         private readonly EntityManagerInterface $entityManager
     )
     {
@@ -216,7 +220,7 @@ final class OrderFulfillmentController extends AbstractController
 
     #[Route('/note', name: 'fulfillment_note_add', methods: ['POST'])]
     public function saveNote(
-        Request $request,
+        Request                      $request,
         MandatoryParamsRequestPolicy $policy,
     ): JsonResponse
     {
@@ -253,7 +257,30 @@ final class OrderFulfillmentController extends AbstractController
 
             return $this->jsonResponseGenerator->success();
 
-        }  catch (KpyException $kpyException) {
+        } catch (KpyException $kpyException) {
+            return $this->jsonResponseGenerator->fromException($kpyException);
+        }
+    }
+
+    #[Route('/exportPending/{warehouseName}', name: 'export_pending_orders')]
+    public function exportDetails(
+        string           $warehouseName,
+        WarehouseFactory $warehouseFactory,
+        PendingOrdersExporter $exporter
+    ): Response
+    {
+        try {
+            $warehouse = $warehouseFactory->createFrom($warehouseName);
+
+            $response = new BinaryFileResponse($exporter->exportToXls($warehouse->getPendingOrders()));
+
+            $response->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT, 'pedidos.xls');
+
+            $response->deleteFileAfterSend();
+
+            return $response;
+
+        } catch (KpyException $kpyException) {
             return $this->jsonResponseGenerator->fromException($kpyException);
         }
     }

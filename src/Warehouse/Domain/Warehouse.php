@@ -9,6 +9,7 @@ use App\ShippingCostCalculator\Domain\Carrier;
 use App\Warehouse\Domain\CostStrategy\WarehouseCostStrategyInterface;
 use App\Warehouse\Domain\ValueObject\Product;
 use App\Warehouse\Infrastructure\Persistence\Repository\WarehouseProductRepository;
+use App\Warehouse\Query\QueryBus;
 
 readonly class Warehouse
 {
@@ -20,6 +21,7 @@ readonly class Warehouse
         private PackagingHandler               $packagingHandler,
         private WarehouseProductRepository     $warehouseProductRepository,
         private KpyPublicApiInterface          $kpyPublicApi,
+        private QueryBus $queryBus,
     )
     {
     }
@@ -90,5 +92,12 @@ readonly class Warehouse
     public function hasManipulationCostPerProduct(): bool
     {
         return $this->costStrategy->getType()->hasCostPerProduct();
+    }
+
+    public function getPendingOrders(): array
+    {
+        return $this->queryBus->fetch('kpy.warehouse.query.pending_order_products', [
+            'order_state' => (int)$_ENV['OWNERSHIP_WAREHOUSE_OS']
+        ]);
     }
 }
