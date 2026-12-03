@@ -13,11 +13,16 @@ header {
     font-size: 1.2rem;
     font-weight: bold;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
+    align-items: center;
 }
 
-#btn__manifest {
-    position: relative;
+header span:first-child {
+    flex-grow: 1;
+    text-align: center;
+}
+
+.btn__header-fulfillment {
     background-color: #2ecc71;
     color: white;
     border: none;
@@ -30,17 +35,17 @@ header {
     min-width: 200px;
     text-align: center;
 }
-#btn__manifest:hover:not(:disabled) {
+.btn__header-fulfillment:hover:not(:disabled) {
     background-color: #27ae60;
 }
 
-#btn__manifest:disabled {
+.btn__header-fulfillment:disabled {
     background-color: #95a5a6;
     cursor: not-allowed;
     color: transparent;
 }
 
-#btn__manifest:disabled::after {
+.btn__header-fulfillment:disabled::after {
     content: "";
     position: absolute;
     width: 15px;
