@@ -2,15 +2,19 @@
 
 namespace App\Warehouse\Service;
 
+use App\Shared\Bus\Command\KpyCommandNotFoundException;
 use App\Shared\Domain\Service\UrlGenerator;
 use App\Shared\Domain\ValueObject\ProductCode;
+use App\Warehouse\Command\CommandBus;
 use App\Warehouse\Query\QueryBus;
 
 readonly class OrderPrebuyProvider
 {
     public function __construct(
         private QueryBus $queryBus,
-        private UrlGenerator $urlGenerator
+        private CommandBus $commandBus,
+        private UrlGenerator $urlGenerator,
+        private int $ownershipWarehouse
     )
     {
     }
@@ -56,5 +60,43 @@ readonly class OrderPrebuyProvider
             $stock > 0 && $units - $stock < 0 => 'is-low',
             default => 'is-unavailable',
         };
+    }
+
+    public function getRetrievableOrders(): array
+    {
+        $pendingOrders = $this->queryBus->fetch('kpy.warehouse.query.pending_orders_kompychinales', [
+            'state' => $this->ownershipWarehouse,
+            'after' => date('Y-m-d', strtotime('-90 days')) . ' 00:00:00'
+        ]);
+
+        $pendingReviewOrders = array_map(
+            static fn($row): int => (int)$row['PEDIDO'],
+            $this->queryBus->fetch('kpy.warehouse.query.prebuy_orders_list') ?: []);
+
+        $ordersWithOrderBuy = $this->queryBus->fetch('kpy.warehouse.query.prebuy_orders_with_order_buy');
+
+        $retrievableOrders = [];
+
+        foreach ($pendingOrders as $order) {
+            if (in_array($order['id_order'], $pendingReviewOrders, true)
+                || in_array((string)$order['id_order'], $ordersWithOrderBuy, true)
+            ) {
+                continue;
+            }
+
+            $retrievableOrders[] = $order;
+        }
+
+        return $retrievableOrders;
+    }
+
+    /**
+     * @throws KpyCommandNotFoundException
+     */
+    public function retrieveOrder(int $orderId): void
+    {
+        $this->commandBus->execute('kpy.warehouse.command.prebuy_retrieve_order', [
+            'order' => $orderId
+        ]);
     }
 }

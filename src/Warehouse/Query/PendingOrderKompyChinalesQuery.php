@@ -17,11 +17,16 @@ readonly class PendingOrderKompyChinalesQuery implements QueryInterface
 
     public function fetch(array $params = []): array
     {
-        return $this->kompyDatabase->execute(
-            "select id_order, date_add
+        $sql = "select id_order, date_add
             from ps_orders
-            where current_state = {$params['state']}
-            order by date_add desc"
-        );
+            where current_state = {$params['state']}";
+
+        if (isset($params['after'])) {
+            $sql .= " and date_add > '{$params['after']}' ";
+        }
+
+        $sql .= " order by date_add desc";
+
+        return $this->kompyDatabase->execute($sql);
     }
 }

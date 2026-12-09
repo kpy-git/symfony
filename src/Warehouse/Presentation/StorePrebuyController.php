@@ -10,6 +10,7 @@ use App\Shared\Domain\Service\Policy\RequestPolicy;
 use App\Warehouse\Command\CommandBus;
 use App\Warehouse\Service\OrderPrebuyProvider;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -27,7 +28,7 @@ class StorePrebuyController extends AbstractController
     public function index(): Response
     {
         try {
-            return $this->render('warehouse/prebuy/list.html.twig', [
+            return $this->render('warehouse/prebuy/index.html.twig', [
                 'orders' => $this->orderPrebuyProvider->getOrdersPendingConfirmationList(),
             ]);
 
@@ -80,7 +81,6 @@ class StorePrebuyController extends AbstractController
     public function addProducts(Request $request, CommandBus $bus): Response
     {
         try {
-
             $products = $request->toArray();
 
             if (empty($products)) {
@@ -94,6 +94,38 @@ class StorePrebuyController extends AbstractController
                     'id_order' => $product['id_order'],
                 ]);
             }
+
+            return $this->jsonResponseGenerator->success();
+
+        } catch (KpyException $exception) {
+            return $this->jsonResponseGenerator->fromException($exception);
+        }
+    }
+
+    #[Route('/retrieve', name: 'retrievable_orders', methods: ['GET'])]
+    public function retrieveOrders(): JsonResponse
+    {
+        try {
+            return $this->jsonResponseGenerator->success([
+                'html' => $this->renderView('warehouse/prebuy/_retrievableOrders.html.twig', [
+                    'orders' => $this->orderPrebuyProvider->getRetrievableOrders()
+                ])
+            ]);
+
+        } catch (KpyException $exception) {
+            return $this->jsonResponseGenerator->fromException($exception);
+        }
+    }
+
+    #[Route('/retrieve', name: 'retrieve_order', methods: 'POST')]
+    public function retrieveOrder(Request $request, MandatoryParamsRequestPolicy $policy): JsonResponse
+    {
+        try {
+            $policy->apply(new RequestPolicyContext($request, [
+                RequestPolicy::MANDATORY_PARAMS => ['order']
+            ]));
+
+            $this->orderPrebuyProvider->retrieveOrder((int)$request->getPayload()->get('order'));
 
             return $this->jsonResponseGenerator->success();
 

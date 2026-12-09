@@ -1,0 +1,9 @@
+<div class="retrievable-orders">
+{% for order in orders %}
+    <div class="retrievable-order" data-order="{{ order.id_order }}">
+        {{ order.id_order }}
+    </div>
+{% else %}
+    {% include 'components/_message.html.twig' with { message: 'No hay ningún pedido pendiente para revisar' } %}
+{% endfor %}
+</div>

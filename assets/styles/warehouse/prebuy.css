@@ -1,3 +1,18 @@
+header {
+    display: grid;
+    grid-template-columns: 1fr 15%;
+    grid-template-areas:
+        "title actions";
+}
+
+header h1, header span {
+    grid-area: title;
+}
+
+header button {
+    grid-area: actions;
+}
+
 .orders-list {
     display: flex;
     flex-direction: column;
@@ -479,4 +494,24 @@
 
 .order-item.is-loading .order-preview:hover {
     background-color: transparent;
+}
+
+.retrievable-order {
+    padding: .5rem;
+    text-align: center;
+    border-radius: var(--radius);
+}
+
+.retrievable-order:nth-child(2n+1) {
+    background-color: var(--color-border-light);
+}
+
+.retrievable-order:hover {
+    cursor: pointer;
+    background-color: var(--color-border);
+}
+
+.retrievable-orders {
+    max-height: 300px;
+    overflow-y: auto;
 }

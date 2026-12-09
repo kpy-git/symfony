@@ -62,6 +62,7 @@ services:
 
             $shippedOS: '%env(int:SHIPPED_OS)%'
             $pymAffectedOS: '%env(int:PYM_AFFECTED_OS)%'
+            $ownershipWarehouse: '%env(int:OWNERSHIP_WAREHOUSE_OS)%'
 
     # makes classes in src/ available to be used as services
     # this creates a service per class whose id is the fully-qualified class name

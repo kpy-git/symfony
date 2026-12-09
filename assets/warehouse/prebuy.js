@@ -1,6 +1,6 @@
 import '../styles/warehouse/prebuy.css';
-import {createCopyButtons, makeFetchDelete, makeFetchJSON, makeFetchPost,} from "../app.js";
-import {showMessageModal} from "../components/modal.js";
+import {createCopyButtons, makeFetchDelete, makeFetchGet, makeFetchJSON, makeFetchPost,} from "../app.js";
+import {hideModal, showLoadingModal, showMessageModal} from "../components/modal.js";
 import {ButtonController} from "../components/buttonController.js";
 
 document.querySelectorAll('button.order-preview').forEach((item) => {
@@ -164,3 +164,36 @@ function updateReviewButton(orderDetail) {
 
     reviewButton.disabled = !allSelected;
 }
+
+document.getElementById('btn__retrieve-order').addEventListener('click', async () => {
+    const response = await makeFetchGet('/prebuy/retrieve');
+
+    if (response.status !== 200) {
+        showMessageModal({
+            type: error,
+            message: response.message,
+        });
+        return;
+    }
+
+    showMessageModal({
+        html: response.html,
+        title: 'Pedidos recuperables'
+    });
+});
+
+document.addEventListener('click', async (event) => {
+    if (!event.target.matches('.retrievable-order[data-order]')) {
+        return;
+    }
+
+    const response = await makeFetchPost('/prebuy/retrieve', {
+        order: event.target.dataset.order,
+    })
+
+    if (response.status === 200) {
+        hideModal();
+        showLoadingModal();
+        window.location.reload();
+    }
+});
