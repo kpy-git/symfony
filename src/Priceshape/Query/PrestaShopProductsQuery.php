@@ -68,10 +68,10 @@ readonly class PrestaShopProductsQuery implements QueryInterface
         left join ps_stock_available sa
             ON sa.id_product = p.id_product AND sa.id_product_attribute = IFNULL(pa.id_product_attribute,0)
         WHERE
-            (EXISTS (SELECT 1 FROM ps_neftys_stock ns where ns.id_product=p.id_product and ns.id_product_attribute=ifnull(pa.id_product_attribute, 0)) {$brands})
+            p.id_manufacturer != 178
+            AND (EXISTS (SELECT 1 FROM ps_neftys_stock ns where ns.id_product=p.id_product and ns.id_product_attribute=ifnull(pa.id_product_attribute, 0)) {$brands})
             AND NOT EXISTS (select 1 FROM ps_category_product cp WHERE cp.id_product = p.id_product AND cp.id_category IN (2292, 586))
             AND IF (kpa.id_product_attribute IS NOT NULL, kpa.active = 1, 1=1)
-
         GROUP BY p.id_product, pa.id_product_attribute
         ORDER BY p.id_product, pa.id_product_attribute";
 
