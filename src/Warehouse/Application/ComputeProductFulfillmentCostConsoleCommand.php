@@ -79,7 +79,8 @@ readonly class ComputeProductFulfillmentCostConsoleCommand
                     $productCode,
                     $product->getBrandId(),
                     $product->getWeight(),
-                    $warehouseProductEntity->getFinalCostPrice()
+                    $warehouseProductEntity->getFinalCostPrice(),
+                    $product->getSalesPrice()
                 );
 
                 $fulfillmentCost = $this->fulfillmentProductCostCalculator->computeFulfillmentCostByProduct(
