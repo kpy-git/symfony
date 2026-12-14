@@ -90,9 +90,10 @@ class CarrierRepository extends ServiceEntityRepository implements CarrierReposi
             $carrier->getId(),
             $carrier->getName(),
             $carrier->getIdServiceAqua(),
-            $carrier->getMaxShippingWeight(),
+            (float)$carrier->getMaxShippingWeight(),
+            (float)$carrier->getadditionalCostPerShipment(),
             $carrier->isMultiparcelAllowed(),
-            $carrier->getMaxParcelWeight()
+            (float)$carrier->getMaxParcelWeight()
         );
     }
 

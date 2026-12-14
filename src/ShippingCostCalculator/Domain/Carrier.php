@@ -9,31 +9,21 @@ use App\ShippingCostCalculator\Domain\Exception\ShippingCostException;
 
 class Carrier
 {
-    private int $id;
-
-    private string $name;
-
-    private string $serviceAqua;
-
-    private float $maxShippingWeight;
-
-    private float $maxParcelWeight;
-
-    private bool $multiparcelAllowed;
 
     private array $rangesByDestination;
 
     private array $rangesAdditionalPerKgByDestination;
 
 
-    public function __construct(int $id, string $name, string $serviceAqua, float $maxShippingWeight, bool $multiparcelAllowed = false, float $maxParcelWeight = .0 )
+    public function __construct(
+        private readonly int    $id,
+        private readonly string $name,
+        private readonly string $serviceAqua,
+        private readonly float  $maxShippingWeight,
+        private readonly float  $additionalCostPerShipment,
+        private readonly bool   $multiparcelAllowed = false,
+        private readonly float  $maxParcelWeight = .0 )
     {
-        $this->id = $id;
-        $this->name = $name;
-        $this->serviceAqua = $serviceAqua;
-        $this->maxShippingWeight = $maxShippingWeight;
-        $this->maxParcelWeight = $maxParcelWeight;
-        $this->multiparcelAllowed = $multiparcelAllowed;
         $this->rangesByDestination = [];
         $this->rangesAdditionalPerKgByDestination = [];
     }
@@ -146,4 +136,8 @@ class Carrier
         return isset($this->rangesAdditionalPerKgByDestination[$destination->value]);
     }
 
+    public function getAdditionalCostPerShipment(): float
+    {
+        return $this->additionalCostPerShipment;
+    }
 }

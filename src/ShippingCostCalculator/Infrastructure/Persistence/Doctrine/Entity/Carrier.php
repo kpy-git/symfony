@@ -33,6 +33,9 @@ class Carrier
     #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2)]
     private ?string $maxParcelWeight = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2)]
+    private ?string $additionalCostPerShipment = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -107,6 +110,17 @@ class Carrier
     public function setService(?string $service): static
     {
         $this->service = $service;
+        return $this;
+    }
+
+    public function getAdditionalCostPerShipment(): ?string
+    {
+        return $this->additionalCostPerShipment;
+    }
+
+    public function setAdditionalCostPerShipment(?string $additionalCostPerShipment): static
+    {
+        $this->additionalCostPerShipment = $additionalCostPerShipment;
         return $this;
     }
 

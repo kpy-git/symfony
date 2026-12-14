@@ -19,7 +19,7 @@ class CalculatorTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->carrier = new Carrier(1, 'mrw', 'service', 60);
+        $this->carrier = new Carrier(1, 'mrw', 'service', 60, 0);
         $this->carrier->setRangesByDestination(Destination::PENINSULA, [
             new Range(0, 5, 4),
             new Range(5.01, 10, 4.56),

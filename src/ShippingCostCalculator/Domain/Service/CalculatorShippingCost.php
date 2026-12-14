@@ -36,13 +36,14 @@ class CalculatorShippingCost
         /** @var Range $range */
         foreach ($ranges as $range) {
             if ($range->isWeightAllowed($weight)) {
-                return $range->getCost();
+                return bcadd((string)$range->getCost(), (string)$carrier->getAdditionalCostPerShipment(), 6);
             }
         }
 
         try {
-            return $carrier->getHighestRangeCostByDestination($destination) +
-                ($carrier->getCostAdditionalPerKg($destination) * ceil($weight - $carrier->getInitWeightAdditionalPerKg($destination)));
+            return round($carrier->getHighestRangeCostByDestination($destination) +
+                ($carrier->getCostAdditionalPerKg($destination) * ceil($weight - $carrier->getInitWeightAdditionalPerKg($destination))) +
+                $carrier->getAdditionalCostPerShipment(), 6);
 
         } catch (ShippingCostException) {
             throw new ShippingCostException(sprintf('El transportista "%s" no tiene ningún rango configurado para %f kg. Revisa el peso máximo establecido o configura un rango nuevo', $carrier, $weight));
