@@ -61,7 +61,9 @@ abstract class AbstractRecipient
 
     public function getAddress(): string
     {
-        return $this->address;
+        return preg_replace('/[^\p{L}\p{N}\s.,\-_\/]/u', '', $this->address)
+                |> (static fn($x) => preg_replace('/\s+/', ' ', $x))
+                |> trim(...);
     }
 
     public function setAddress(string $address): static
