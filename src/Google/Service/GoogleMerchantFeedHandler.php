@@ -54,14 +54,20 @@ class GoogleMerchantFeedHandler
         private readonly CarrierBuilder               $carrierBuilder,
         private readonly CommandBus                   $commandBus,
         private readonly UrlGenerator                 $urlGenerator,
-        #[Autowire('%kpy.google.var_dir%')]
-        private string                                $googleVarDir,
         #[Autowire('%kpy.google.feed_dir%')]
-        private string                                $googleFeedDir,
+        private readonly string                       $googleFeedDir,
         private readonly PriceshapePublicApiInterface $priceshapePublicApi,
         private readonly WarehousePublicApiInterface  $warehouseApi,
         private readonly KpyPublicApiInterface        $sharedApi,
         private readonly Filesystem                   $filesystem,
+        #[Autowire('%env(GOOGLE_SFTP_HOST)%')]
+        private readonly string                       $host,
+        #[Autowire('%env(GOOGLE_SFTP_USER)%')]
+        private readonly string                       $user,
+        #[Autowire('%env(GOOGLE_SFTP_PASSWORD)%')]
+        private readonly string                       $password,
+        #[Autowire('%env(int:GOOGLE_SFTP_PORT)%')]
+        private readonly int $port
     )
     {
 
@@ -106,12 +112,12 @@ class GoogleMerchantFeedHandler
     {
         if (GoogleDebugMode::off()) {
             new SFTPFileUploader()->uploadFileBySftpWithPassword(
-                $_ENV['GOOGLE_SFTP_HOST'],
-                $_ENV['GOOGLE_SFTP_USER'],
-                $_ENV['GOOGLE_SFTP_PASSWORD'],
+                $this->host,
+                $this->user,
+                $this->password,
                 $this->filename,
                 $this->googleFeedDir . '/' . $this->filename,
-                (int)$_ENV['GOOGLE_SFTP_PORT']
+                $this->port
             );
         }
     }
