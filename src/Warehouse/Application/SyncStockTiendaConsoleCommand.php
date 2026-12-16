@@ -54,7 +54,7 @@ class SyncStockTiendaConsoleCommand
             try {
                 $productCode = ProductCode::fromSKU($sku);
 
-                if (in_array($sku, $skuInNeftys) || in_array($sku, $skusInDistrivet)) {
+                if (!$productCode->isPrestashopCode() || in_array($sku, $skuInNeftys) || in_array($sku, $skusInDistrivet)) {
                     $duplicated++;
                     continue;
                 }
@@ -62,7 +62,7 @@ class SyncStockTiendaConsoleCommand
                 $this->updateStock($productCode, $stock);
 
             } catch (KpyInvalidProductCode $e) {
-                // los productos KC se os traga por aquí
+                // los productos erróneos se los traga por aquí
                 continue;
             }
         }
