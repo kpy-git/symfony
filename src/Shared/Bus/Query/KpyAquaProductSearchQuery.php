@@ -43,10 +43,13 @@ readonly class KpyAquaProductSearchQuery implements KpyQueryInterface
                 LEFT JOIN DATPYMFABRICANTES03 F WITH(NOLOCK) ON F.CODIGO = P.FABRICANTE
                 WHERE P.CONTROLADO = 1
                     AND (({$skuFilter}) or ({$nameFilter}))
-                    AND P.CODIGO NOT LIKE 'KC%'
                     AND P.DESCRIPTEC NOT LIKE '%FLYER%'
                     AND P.DESCRIPTEC NOT LIKE '%REGALO%'
                     AND P.DESCRIPTEC NOT LIKE '%MUESTRA%'";
+
+        if (!isset($params['excludeKC']) || (strtolower($params['excludeKC']) === 'true' || (int)$params['excludeKC'] === 1)) {
+            $sql .= " AND P.CODIGO NOT LIKE 'KC%' ";
+        }
 
         $results = $this->aquaDatabase->execute($sql);
 

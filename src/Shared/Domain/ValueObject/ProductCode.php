@@ -8,9 +8,9 @@ class ProductCode
 {
     private string $sku;
 
-    private function __construct(private readonly int $productId, private readonly int $productAttributeId)
+    private function __construct(private readonly int|string $productId, private readonly ?int $productAttributeId = null)
     {
-        $this->setSku($productId, $productAttributeId);
+        $this->sku = $productId . ($productAttributeId !== null ? '-' . $productAttributeId : '');
     }
 
     /**
@@ -18,13 +18,16 @@ class ProductCode
      */
     public static function fromSKU(string $sku): static
     {
-        if (!str_contains($sku, '-')) {
-            throw new KpyInvalidProductCode('Código de producto incorrecto: ' . $sku);
+        if (str_contains($sku, '-')) {
+            [$id, $attr] = explode('-', $sku);
+            return new self((int)$id, (int)$attr);
         }
 
-        [$id, $attr] = explode('-', $sku);
+        if (str_starts_with(strtoupper($sku), 'KC')) {
+            return new self(strtoupper($sku));
+        }
 
-        return new self((int)$id, (int)$attr);
+        throw new KpyInvalidProductCode('Código de producto incorrecto: ' . $sku);
     }
 
     public static function from(int $productId, int $productAttributeId): static
@@ -32,17 +35,12 @@ class ProductCode
         return new self($productId, $productAttributeId);
     }
 
-    private function setSku(int $productId, int $productAttributeId): void
-    {
-        $this->sku = $productId . '-' . $productAttributeId;
-    }
-
     public function getSku(): string
     {
         return $this->sku;
     }
 
-    public function getProductId(): int
+    public function getProductId(): int|string
     {
         return $this->productId;
     }
@@ -54,7 +52,7 @@ class ProductCode
 
     public function isCombinationProduct(): bool
     {
-        return $this->productAttributeId !== 0;
+        return $this->productAttributeId !== null && $this->productAttributeId !== 0;
     }
 
     public function getCodeForUrl(): string
@@ -70,5 +68,10 @@ class ProductCode
     public function __toString(): string
     {
         return $this->getSku();
+    }
+
+    public function isPrestashopCode(): bool
+    {
+        return !str_starts_with($this->sku, 'KC');
     }
 }

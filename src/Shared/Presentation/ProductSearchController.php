@@ -5,6 +5,9 @@ namespace App\Shared\Presentation;
 use App\Shared\Bus\Query\KpyQueryBus;
 use App\Shared\Domain\Exception\KpyException;
 use App\Shared\Domain\Service\JsonResponseGenerator;
+use App\Shared\Domain\Service\Policy\Context\RequestPolicyContext;
+use App\Shared\Domain\Service\Policy\MandatoryParamsRequestPolicy;
+use App\Shared\Domain\Service\Policy\RequestPolicy;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,14 +24,16 @@ final class ProductSearchController extends AbstractController
     }
 
     #[Route('/aqua', name: 'aqua', methods: 'POST')]
-    public function aquaSearch(Request $request): JsonResponse
+    public function aquaSearch(Request $request, MandatoryParamsRequestPolicy $policy): JsonResponse
     {
         try {
+            $policy->apply(new RequestPolicyContext($request, [
+                RequestPolicy::MANDATORY_PARAMS => ['query']
+            ]));
+
             return $this->jsonResponseGenerator->success([
                 'products' => $this->queryBus->fetch(
-                    'kpy.shared.query.aqua_product_search', [
-                    'query' => $request->getPayload()->get('query'),
-                ])
+                    'kpy.shared.query.aqua_product_search', $request->getPayload()->all())
             ]);
 
         } catch (KpyException $exception) {

@@ -79,9 +79,10 @@ class ProposalProduct
         return $this;
     }
 
-    public function setUnitPriceTaxExcl(float $unitPriceTaxExcl): static
+    // al deserializar automáticamente una petición un número sin decimales viene como entero
+    public function setUnitPriceTaxExcl(int|float $unitPriceTaxExcl): static
     {
-        $this->unitPriceTaxExcl = $unitPriceTaxExcl;
+        $this->unitPriceTaxExcl = (float)$unitPriceTaxExcl;
         return $this;
     }
 
@@ -207,9 +208,9 @@ class ProposalProduct
         return $this->tariff;
     }
 
-    public function setTariff(float $tariff): static
+    public function setTariff(int|float $tariff): static
     {
-        $this->tariff = $tariff;
+        $this->tariff = (float)$tariff;
         return $this;
     }
 

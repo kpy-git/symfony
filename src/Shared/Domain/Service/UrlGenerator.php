@@ -33,6 +33,10 @@ readonly class UrlGenerator
 
     public function generateProductLink(ProductCode $productCode, Shop $shop = Shop::KOMPY_ES): ?string
     {
+        if (!$productCode->isPrestashopCode()) {
+            return null;
+        }
+
         $rewrites = $this->queryBus->fetch('kpy.shared.query.rewrite_elements_by_product', [
             'id_product' => $productCode->getProductId(),
             'id_lang' => $shop->getLanguageId(),

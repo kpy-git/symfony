@@ -1,6 +1,7 @@
 import '../styles/warehouse/shoppinglist.css';
 
-import {createAutoComplete, htmlToElement, makeFetchDelete, makeFetchJSON} from "../app.js";
+import {htmlToElement, makeFetchDelete, makeFetchJSON} from "../app.js";
+import {createAutoComplete} from "../autocomplete.js";
 import {
     hideLoadingModal,
     hideModal,
@@ -22,7 +23,7 @@ document.getElementById('btn__product-add').addEventListener('click', event => {
         html: `<div class="header-modal"><i class="fa-solid fa-magnifying-glass icon-search" aria-hidden="true"></i><input id="input__autocomplete" class="input-autocomplete" type="search" placeholder="busca un producto por nombre o código"></div>`,
     }, addProduct, 'Añadir');
 
-    createAutoComplete('#input__autocomplete');
+    createAutoComplete('#input__autocomplete', {excludeKC: false});
     document.getElementById('input__autocomplete').focus();
 });
 
