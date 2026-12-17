@@ -113,7 +113,7 @@ document.querySelectorAll('.save-quantity').forEach(buttonEl => {
             return;
         }
 
-        inputEl.setAttribute('initial', inputEl.value);
+        inputEl.dataset.initial = inputEl.value;
         buttonEl.classList.add('hidden');
     });
 });
