@@ -38,7 +38,7 @@ class DistrivetInvoicesController extends AbstractController
     {
     }
 
-    #[Route(name: 'index',)]
+    #[Route(name: 'index', methods: 'GET')]
     public function index(): Response
     {
         return $this->render('finance/invoces/index.html.twig');
