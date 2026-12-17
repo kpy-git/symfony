@@ -24,6 +24,8 @@ parameters:
     kpy.warehouse.evolution_pets_fulfillment_cost: '%env(float:EVOLUTION_PETS_FULFILLMENT_COST)%'
     kpy.warehouse.distrivet_fulfillment_cost: '%env(float:DISTRIVET_FULFILLMENT_COST)%'
 
+    kpy.finance.var_dir: '%kernel.project_dir%/var/finance'
+
 services:
     # default configuration for services in *this* file
     _defaults:

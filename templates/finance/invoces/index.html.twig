@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Facturación de Distrivet{% endblock %}
+
+{% block importmap %}{{ importmap(['app', 'finance_distrivet_invoices']) }}{% endblock %}
+
+{% block content %}
+    <header>
+        <h1>Facturas de Distrivet</h1>
+        <button id="btn__download-invoice" class="btn btn--primary">Descargar factura</button>
+        <!--<button class="btn btn--secondary">Buscar nuevas facturas</button>-->
+    </header>
+
+    <section class="content">
+
+    </section>
+{% endblock %}

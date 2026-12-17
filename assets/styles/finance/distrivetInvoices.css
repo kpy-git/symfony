@@ -1,0 +1,32 @@
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    flex-grow: 1;
+}
+
+header button {
+    margin-left: 1rem;
+}
+
+.invoice-number {
+    text-align: center;
+    margin: 1rem 0;
+}
+
+section.content {
+    width: 95%;
+    margin-inline: auto;
+}
+
+.actions {
+    text-align: right;
+}
+
+table {
+    margin: 1.5rem auto;
+    padding-inline: 1rem;
+}

@@ -702,3 +702,57 @@
     }
 
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+    color: var(--color-text);
+}
+
+/* Cabecera */
+table thead {
+    background-color: var(--color-primary);
+    color: #fff;
+}
+
+table thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Celdas */
+table tbody td {
+    padding: 0.7rem 1rem;
+    vertical-align: middle;
+}
+
+/* Filas alternas */
+table tbody tr:nth-child(even) {
+    background-color: #f2f3f3;
+}
+
+/* Transición sutil al pasar el ratón */
+table tbody tr {
+    transition: background-color 0.15s ease;
+}
+
+table tbody tr:hover {
+    background-color: #e9eeee;
+}
+
+/* Pie de tabla */
+table tfoot {
+    background-color: var(--color-accent-light);
+    color: var(--color-primary);
+    font-weight: 600;
+}
+
+table tfoot td,
+table tfoot th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    white-space: nowrap;
+}

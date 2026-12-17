@@ -18,7 +18,7 @@ export const createCopyButtons = (el = document) => {
     //console.log(document.querySelectorAll('[data-copy]'));
 }
 
-export const createCopyButton = (el) => {
+const createCopyButton = (el) => {
     const nuevoElemento = duplicaElementoConBotonParaCopiar(el);
     el.parentNode.replaceChild(nuevoElemento, el);
 }

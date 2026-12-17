@@ -98,10 +98,10 @@
             {% set currentRoute = app.request.attributes.get('_route') %}
             <nav class="sidebar-navigation" aria-label="Navegación principal">
                 {# INICIO #}
-                <a href="{{ path('app_index') }}" class="nav-item {{ currentRoute == 'app_index' ? 'active': '' }}">
+                {#<a href="{{ path('app_index') }}" class="nav-item {{ currentRoute == 'app_index' ? 'active': '' }}">
                     <i class="fa-solid fa-house" aria-hidden="true"></i>
                     <span>Inicio</span>
-                </a>
+                </a>#}
 
                 {# TIENDA #}
                 <div class="nav-section">
@@ -134,40 +134,27 @@
                         </div>
                     </details>
 
+                {% if is_granted('ROLE_FINANCE') %}
+                    <div class="nav-section">
+                        <span class="nav-section-title">CONTABILIDAD</span>
+
+                        <details class="nav-group" {{ currentRoute starts with 'finance_invoices'  ? 'open' : '' }}>
+                            <summary class="nav-item">
+                                <i class="fa-solid fa-file-invoice-dollar" aria-hidden="true"></i>
+                                <span>Facturación</span>
+                                <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
+                            </summary>
+
+                            <div class="nav-submenu">
+                                <a href="{{ path('finance_invoices_distrivet_index') }}" class="nav-item {{ currentRoute == 'finance_invoices_distrivet_index' ? 'active' : '' }}">Distrivet</a>
+                            </div>
+                        </details>
+
+                    </div>
+                {% endif %}
+
 
                 {% if is_granted('ROLE_ROOT') %}
-                    <details class="nav-group">
-                        <summary class="nav-item">
-                            <i class="fa-solid fa-box" aria-hidden="true"></i>
-                            <span>Productos</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-                        </summary>
-
-                        <div class="nav-submenu">
-                            <a href="#">Todos los productos</a>
-                            <a href="#">Inventario</a>
-                            <a href="#">Atributos</a>
-                            <a href="#">Marcas</a>
-                        </div>
-                    </details>
-
-
-                    <details class="nav-group">
-                        <summary class="nav-item">
-                            <i class="fa-solid fa-users" aria-hidden="true"></i>
-                            <span>Clientes</span>
-                            <i class="fa-solid fa-chevron-down nav-chevron" aria-hidden="true"></i>
-                        </summary>
-
-                        <div class="nav-submenu">
-                            <a href="#">Todos los clientes</a>
-                            <a href="#">Segmentos</a>
-                            <a href="#">Grupos</a>
-                        </div>
-                    </details>
-                </div>
-
-
                 <div class="nav-section">
                     <span class="nav-section-title">Marketing</span>
 

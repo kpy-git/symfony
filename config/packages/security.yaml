@@ -88,7 +88,8 @@ security:
     role_hierarchy:
         ROLE_KOMPY: [ROLE_WAREHOUSE]
         ROLE_EVOLUTION: [ROLE_WAREHOUSE]
-        ROLE_ROOT: [ROLE_KOMPY, ROLE_WAREHOUSE, ROLE_USER]
+        ROLE_FINANCE: [ROLE_USER]
+        ROLE_ROOT: [ROLE_KOMPY, ROLE_EVOLUTION, ROLE_FINANCE]
 
     # Note: Only the *first* matching rule is applied
     access_control:

@@ -1,0 +1,43 @@
+<h2 class="invoice-number" data-invoice="{{ invoice.invoiceNumber }}">{{ invoice.invoiceNumber }} - {{ invoice.orderId }}</h2>
+
+{% if message %}
+    {% include 'components/_message.html.twig' with {
+        type: 'warning',
+        message: message
+    } %}
+{% endif %}
+
+<table>
+    <thead>
+    <tr>
+        <th class="text-center">sku</th>
+        <th>producto</th>
+        <th class="text-center">unidades</th>
+        <th class="text-center">precio</th>
+        <th class="text-center">total</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for product in invoice.productos %}
+        <tr>
+            <td class="sku text-center"><span data-copy="{{ product.productCode }}">{{ product.productCode }}</span></td>
+            <td>{{ product.name }}<br /><span class="sku">{{ product.distrivetCode }}</span></td>
+            <td class="text-center">{{ product.units }}</td>
+            <td class="text-center">{{ product.unitPrice|format_currency('EUR') }}</td>
+            <td class="text-center">{{ product.totalPrice|format_currency('EUR') }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+
+    <tfoot>
+    <tr>
+        <td colspan="3" class="text-right">IVA: {{ invoice.totalIVA|format_currency('EUR') }}</td>
+        <td></td>
+        <td>Total FRA: {{ invoice.totalTaxIncl|format_currency('EUR') }}</td>
+    </tr>
+    </tfoot>
+</table>
+
+<div class="actions">
+    <button id="btn__create-invoice" class="btn btn--danger" {% if message %}disabled{% endif %}>Crear factura</button>
+</div>

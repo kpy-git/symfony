@@ -35,4 +35,14 @@ enum Tax: int
             self::_4 => 4,
         };
     }
+
+    public static function fromRate(int $rate): ?self
+    {
+        return match ($rate) {
+            10 => self::_10,
+            21 => self::_21,
+            4 => self::_4,
+            default => null,
+        };
+    }
 }
